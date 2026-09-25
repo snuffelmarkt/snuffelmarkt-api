@@ -1,0 +1,14 @@
+$kind: http-request
+name: localhost:8080/listings
+description: ""
+url: localhost:8080/listings
+method: POST
+body:
+  type: json
+  content: |-
+    {
+     "title": "fiets",
+     "description": ":)",
+     "price": 40.00
+    }
+order: 1790358021825

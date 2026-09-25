@@ -1,0 +1,47 @@
+package com.snuffelmarkt.snuffelmarkt.infrastructure.web;
+
+import com.snuffelmarkt.snuffelmarkt.application.CreateFixedListingService;
+import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListing;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
+
+@RestController
+@RequestMapping("/listings")
+public class FixedListingController {
+
+    private final CreateFixedListingService createFixedListingService;
+
+    public FixedListingController(CreateFixedListingService createFixedListingService) {
+        this.createFixedListingService = createFixedListingService;
+    }
+
+    private FixedListingResponse toResponse(FixedListing listing) {
+        return new FixedListingResponse(
+                listing.getId(), listing.getTitle(), listing.getDescription(),
+                listing.getPrice(), listing.getStatus(), listing.getCreatedAt());
+    }
+
+    @GetMapping
+    public ResponseEntity<List<FixedListingResponse>> read(){
+        List<FixedListingResponse> responses = new ArrayList<>();
+
+        List<FixedListing> listings = createFixedListingService.getAll();
+        for (FixedListing listing : listings){
+            responses.add(toResponse(listing));
+        }
+        return ResponseEntity.ok(responses);
+    }
+
+    @PostMapping
+    public ResponseEntity<FixedListingResponse> create(@RequestBody FixedListingRequest request) {
+        FixedListing listing = createFixedListingService.execute(
+                request.title(), request.description(), request.price());
+
+        FixedListingResponse response = toResponse(listing);
+        return ResponseEntity.created(URI.create("/listings/" + listing.getId())).body(response);
+    }
+}
