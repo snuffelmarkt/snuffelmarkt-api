@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -29,5 +30,12 @@ public class CreateFixedListingService {
 
     public List<FixedListing> getAll(){
         return repository.findAll();
+    }
+
+    public Optional<FixedListing> getById(UUID id){
+        if (id == null){
+            throw new IllegalArgumentException("id must not be null");
+        }
+        return  repository.findById(id);
     }
 }

@@ -24,8 +24,6 @@ class FixedListingTest {
         listing = new FixedListing(id, "fiets", "goed fiets",new BigDecimal("30.00"), ListingStatus.ACTIVE, createdAt );
     }
 
-
-
     @Test
     void createsAFixedListingWithValidData() {
         UUID id = UUID.randomUUID();
@@ -42,7 +40,6 @@ class FixedListingTest {
         assertThat(listing.getStatus()).isEqualTo(ListingStatus.ACTIVE);
         assertThat(listing.getCreatedAt()).isEqualTo(createdAt);
     }
-
 
     // rejectANonPositivePrice
     // rejectABlankTitle

@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/listings")
@@ -43,5 +45,14 @@ public class FixedListingController {
 
         FixedListingResponse response = toResponse(listing);
         return ResponseEntity.created(URI.create("/listings/" + listing.getId())).body(response);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<FixedListingResponse> readById(@PathVariable UUID id){
+        Optional<FixedListing> listing = createFixedListingService.getById(id);
+
+        return listing.map(this::toResponse)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 }

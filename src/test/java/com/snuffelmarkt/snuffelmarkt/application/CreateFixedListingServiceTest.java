@@ -4,19 +4,30 @@ import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListing;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListingRepository;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.ListingStatus;
 import com.snuffelmarkt.snuffelmarkt.infrastructure.persistence.InMemoryFixedListingRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class CreateFixedListingServiceTest {
+    private FixedListingRepository listingRepository;
+    private CreateFixedListingService service;
+
+    @BeforeEach
+    void setUp() {
+        listingRepository = new InMemoryFixedListingRepository();
+        service = new CreateFixedListingService(listingRepository);
+
+    }
 
     @Test
     void createAFixedListing() {
-        FixedListingRepository listingRepository = new InMemoryFixedListingRepository();
-        CreateFixedListingService listingService = new CreateFixedListingService(listingRepository);
-        FixedListing listing = listingService.execute("fiets", "goed fiets", new BigDecimal("30.00"));
+        FixedListing listing = service.execute("fiets", "goed fiets", new BigDecimal("30.00"));
 
         assertThat(listing.getTitle()).isEqualTo("fiets");
         assertThat(listing.getDescription()).isEqualTo("goed fiets");
@@ -26,4 +37,26 @@ class CreateFixedListingServiceTest {
         assertThat(listing.getCreatedAt()).isNotNull();
         assertThat(listingRepository.findAll()).contains(listing);
     }
+
+    @Test
+    void getAFixedListingByIdTest(){
+        FixedListing listing = service.execute("fiets", "fiets", new BigDecimal("30.00"));
+
+        FixedListing fetchedFixedListing = (service.getById(listing.getId())).orElseThrow();
+
+        assertThat(listing).isEqualTo(fetchedFixedListing);
+    }
+
+    @Test
+    void returnEmptyWhenFixedListingByIdDoesNotExistTest(){
+        Optional<FixedListing> fetched = service.getById(UUID.randomUUID());
+
+        assertThat(fetched).isEmpty();
+    }
+
+   @Test
+   void rejectNullAsIdTest(){
+        assertThatThrownBy(() -> service.getById(null)).isInstanceOf(IllegalArgumentException.class);
+   }
+
 }

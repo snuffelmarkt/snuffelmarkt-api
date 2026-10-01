@@ -1,0 +1,56 @@
+package com.snuffelmarkt.snuffelmarkt.infrastructure.persistence;
+
+import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListing;
+import com.snuffelmarkt.snuffelmarkt.domain.listing.ListingStatus;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class InMemoryFixedListingRepositoryTest {
+    private InMemoryFixedListingRepository repository;
+
+    @BeforeEach
+    void setUp() {
+        repository = new InMemoryFixedListingRepository();
+    }
+
+    @Test
+    void savesAndFindsAListingById() {
+        FixedListing listing = new FixedListing(UUID.randomUUID(), "fiets", "goed fiets",
+                new BigDecimal("30.00"), ListingStatus.ACTIVE, Instant.now());
+
+        repository.saveListing(listing);
+
+        assertThat(repository.findById(listing.getId())).contains(listing);
+    }
+
+    @Test
+    void findByIdReturnsEmptyWhenNoMatch() {
+        assertThat(repository.findById(UUID.randomUUID())).isEmpty();
+    }
+
+    @Test
+    void throwsWhenSavingNull() {
+        assertThatThrownBy(() -> repository.saveListing(null))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void findAllReturnsAllSavedListings() {
+        FixedListing first = new FixedListing(UUID.randomUUID(), "fiets", "goed fiets",
+                new BigDecimal("30.00"), ListingStatus.ACTIVE, Instant.now());
+        FixedListing second = new FixedListing(UUID.randomUUID(), "lamp", "werkende lamp",
+                new BigDecimal("10.00"), ListingStatus.ACTIVE, Instant.now());
+
+        repository.saveListing(first);
+        repository.saveListing(second);
+
+        assertThat(repository.findAll()).containsExactly(first, second);
+    }
+}
