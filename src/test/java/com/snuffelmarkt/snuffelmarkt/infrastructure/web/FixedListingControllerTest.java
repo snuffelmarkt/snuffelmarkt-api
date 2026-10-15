@@ -10,6 +10,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -19,8 +20,7 @@ import java.util.UUID;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(FixedListingController.class)
@@ -35,6 +35,8 @@ class FixedListingControllerTest {
     private UUID id;
     private FixedListing firstListing;
     private FixedListing secondListing;
+    @Autowired
+    private JsonMapper jsonMapper;
 
     @BeforeEach
     void setUp() {
@@ -101,5 +103,28 @@ class FixedListingControllerTest {
 
         mockMvc.perform(get("/listings/" + unknownId))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void updateFixedListingById() throws Exception {
+       when(createFixedListingService.update(firstListing.getId(), secondListing)).thenReturn(firstListing);
+
+       mockMvc.perform(put("/listings/" + id)).andExpect(status().isOk());
+    }
+
+    @Test
+    void rejectBlankTitleListingTest() throws Exception {
+        FixedListingRequest fixedListingRequest = new FixedListingRequest("", "nice bike", new BigDecimal("30.00"));
+        mockMvc.perform(post("/listings").contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rejectWorstPossibleListingTest() throws Exception {
+        String title = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliq";
+        FixedListingRequest fixedListingRequest = new FixedListingRequest(title, "", new BigDecimal("-30.00"));
+
+        mockMvc.perform(post("/listings").contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest)))
+                .andExpect(status().isBadRequest());
     }
 }

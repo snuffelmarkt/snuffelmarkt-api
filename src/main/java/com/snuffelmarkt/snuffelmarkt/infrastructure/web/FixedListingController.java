@@ -2,7 +2,9 @@ package com.snuffelmarkt.snuffelmarkt.infrastructure.web;
 
 import com.snuffelmarkt.snuffelmarkt.application.CreateFixedListingService;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListing;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -39,7 +41,7 @@ public class FixedListingController {
     }
 
     @PostMapping
-    public ResponseEntity<FixedListingResponse> create(@RequestBody FixedListingRequest request) {
+    public ResponseEntity<FixedListingResponse> create(@Valid @RequestBody FixedListingRequest request) {
         FixedListing listing = createFixedListingService.execute(
                 request.title(), request.description(), request.price());
 
