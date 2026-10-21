@@ -5,14 +5,11 @@ import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListing;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListingRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Repository
 public class InMemoryFixedListingRepository implements FixedListingRepository {
-    private final List<FixedListing> listings = new ArrayList<>();
+    private final Map<UUID,FixedListing> listings = new HashMap<>();
 
 
     @Override
@@ -20,21 +17,34 @@ public class InMemoryFixedListingRepository implements FixedListingRepository {
         if (listing == null){
             throw new IllegalArgumentException("listing can not be null");
         }
-        listings.add(listing);
+        listings.put(listing.getId(), listing);
     }
 
     @Override
     public List<FixedListing> findAll() {
-        return listings;
+        return List.copyOf(listings.values());
     }
 
     @Override
     public Optional<FixedListing> findById(UUID id){
-        for (FixedListing listing : listings){
-           if (listing.getId().equals(id)){
-               return Optional.of(listing);
-           }
+        for(FixedListing listing : listings.values()){
+            if(listing.getId().equals(id)){
+                return Optional.of(listing);
+            }
         }
         return Optional.empty();
+    }
+
+    @Override
+    public FixedListing updateListing(UUID id, FixedListing listing) {
+        if(listing == null){
+            throw new IllegalArgumentException("listing can not be null");
+        }
+        if (listings.containsKey(id)){
+            listings.replace(id, listing);
+            return listing;
+        } else {
+            throw new IllegalArgumentException(String.format("listing with id %s not found", id));
+        }
     }
 }

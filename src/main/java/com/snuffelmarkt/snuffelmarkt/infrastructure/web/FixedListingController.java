@@ -1,6 +1,7 @@
 package com.snuffelmarkt.snuffelmarkt.infrastructure.web;
 
 import com.snuffelmarkt.snuffelmarkt.application.CreateFixedListingService;
+import com.snuffelmarkt.snuffelmarkt.domain.listing.EntityNotFoundException;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListing;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -56,5 +57,16 @@ public class FixedListingController {
         return listing.map(this::toResponse)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<FixedListingResponse> update(@PathVariable UUID id, @RequestBody FixedListingRequest request) {
+        try {
+            FixedListing updatedListing = createFixedListingService.update(id, request.title(), request.description(), request.price());
+            FixedListingResponse response = toResponse(updatedListing);
+            return ResponseEntity.ok(response);
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 }

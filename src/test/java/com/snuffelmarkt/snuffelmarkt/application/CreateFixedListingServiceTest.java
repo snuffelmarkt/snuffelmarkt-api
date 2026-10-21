@@ -1,13 +1,16 @@
 package com.snuffelmarkt.snuffelmarkt.application;
 
+import com.snuffelmarkt.snuffelmarkt.domain.listing.EntityNotFoundException;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListing;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListingRepository;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.ListingStatus;
 import com.snuffelmarkt.snuffelmarkt.infrastructure.persistence.InMemoryFixedListingRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -59,4 +62,21 @@ class CreateFixedListingServiceTest {
         assertThatThrownBy(() -> service.getById(null)).isInstanceOf(IllegalArgumentException.class);
    }
 
+    @Test
+    void updatesTheTitleOfAnExistingListing() {
+        FixedListing existing = new FixedListing(UUID.randomUUID(), "fiets", "goed fiets", new BigDecimal("30.00"), ListingStatus.ACTIVE, Instant.now());
+        listingRepository.saveListing(existing);
+
+        service.update(existing.getId(),"mirror", "clear mirror", new BigDecimal("14.00"));
+        assertThat(listingRepository.findById(existing.getId()).orElseThrow().getTitle()).isEqualTo("mirror");
+    }
+
+    @Test
+    void returnEntityNotFoundExceptionTest(){
+        UUID randomId = UUID.randomUUID();
+        ThrowingCallable updateUnknownListing = () -> service.update(randomId, "mirror", "clear mirror", new BigDecimal("14.00"));
+        assertThatThrownBy(updateUnknownListing).isInstanceOf(EntityNotFoundException.class);
+        assertThatThrownBy(updateUnknownListing).hasMessageContaining(randomId.toString());
+
+    }
 }

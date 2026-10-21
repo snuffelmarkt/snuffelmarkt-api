@@ -9,4 +9,5 @@ public interface FixedListingRepository {
     void saveListing(FixedListing listing);
     List<FixedListing> findAll();
     Optional<FixedListing> findById(UUID id);
+    FixedListing updateListing(UUID id, FixedListing listing);
 }

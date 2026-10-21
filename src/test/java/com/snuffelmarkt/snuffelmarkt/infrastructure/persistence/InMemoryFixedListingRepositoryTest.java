@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -51,6 +52,32 @@ class InMemoryFixedListingRepositoryTest {
         repository.saveListing(first);
         repository.saveListing(second);
 
-        assertThat(repository.findAll()).containsExactly(first, second);
+        assertThat(repository.findAll()).contains(first, second);
+    }
+
+    @Test
+    void savingAListingWithAnExistingIdReplacesIt() {
+        UUID id = UUID.randomUUID();
+        FixedListing original = new FixedListing(id, "fiets", "goed fiets",
+                new BigDecimal("30.00"), ListingStatus.ACTIVE, Instant.now());
+        FixedListing changed = new FixedListing(id, "fiets", "goed fiets",
+                new BigDecimal("25.00"), ListingStatus.ACTIVE, original.getCreatedAt());
+
+        repository.saveListing(original);
+        repository.saveListing(changed);
+
+        assertThat(repository.findById(id)).contains(changed);
+        assertThat(repository.findAll()).hasSize(1);
+    }
+
+    @Test
+    void updatingAListing(){
+        FixedListing first = new FixedListing(UUID.randomUUID(), "fiets", "goed fiets",
+                new BigDecimal("30.00"), ListingStatus.ACTIVE, Instant.now());
+        FixedListing second = new FixedListing(first.getId(),"lamp", "werkende lamp",
+                new BigDecimal("10.00"), ListingStatus.ACTIVE, Instant.now());
+        repository.saveListing(first);
+        repository.updateListing(first.getId(), second);
+        assertThat(repository.findById(first.getId()).orElseThrow().getTitle()).contains("lamp");
     }
 }

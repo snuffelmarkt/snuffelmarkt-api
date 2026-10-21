@@ -1,6 +1,7 @@
 package com.snuffelmarkt.snuffelmarkt.infrastructure.web;
 
 import com.snuffelmarkt.snuffelmarkt.application.CreateFixedListingService;
+import com.snuffelmarkt.snuffelmarkt.domain.listing.EntityNotFoundException;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListing;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.ListingStatus;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -107,10 +109,29 @@ class FixedListingControllerTest {
 
     @Test
     void updateFixedListingById() throws Exception {
-       when(createFixedListingService.update(firstListing.getId(), secondListing)).thenReturn(firstListing);
+       FixedListingRequest fixedListingRequest = new FixedListingRequest("bike", "nice bike", new BigDecimal("30.00"));
+       FixedListing updatedListing = new FixedListing(firstListing.getId(), fixedListingRequest.title(), fixedListingRequest.description(), fixedListingRequest.price(), firstListing.getStatus(), firstListing.getCreatedAt());
+       when(createFixedListingService.update(firstListing.getId(),fixedListingRequest.title(), fixedListingRequest.description(), fixedListingRequest.price())).thenReturn(updatedListing);
 
-       mockMvc.perform(put("/listings/" + id)).andExpect(status().isOk());
+       mockMvc.perform(put("/listings/" + id).contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest))).andExpect(status().isOk())
+               .andExpect(jsonPath("$.id").value(updatedListing.getId().toString()))
+               .andExpect(jsonPath("$.title").value(fixedListingRequest.title()))
+               .andExpect(jsonPath("$.description").value(fixedListingRequest.description()))
+               .andExpect(jsonPath("$.price").value(30.00))
+               .andExpect(jsonPath("$.status").value("ACTIVE"))
+               .andExpect(jsonPath("$.createdAt").exists());
+
     }
+
+   @Test
+   void updateReturnsTheCorrectExceptionTitle() throws Exception {
+        final UUID randomId = UUID.randomUUID();
+        FixedListingRequest fixedListingRequest = new FixedListingRequest("bike", "nice bike", new BigDecimal("30.00"));
+        when(createFixedListingService.update(randomId,fixedListingRequest.title(), fixedListingRequest.description(), fixedListingRequest.price())).thenThrow(new EntityNotFoundException(randomId));
+
+       mockMvc.perform(put("/listings/" + randomId)
+                .contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest))).andExpect(status().isNotFound());
+   }
 
     @Test
     void rejectBlankTitleListingTest() throws Exception {
