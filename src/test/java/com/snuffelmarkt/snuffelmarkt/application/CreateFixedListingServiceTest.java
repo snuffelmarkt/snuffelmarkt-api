@@ -77,6 +77,17 @@ class CreateFixedListingServiceTest {
         ThrowingCallable updateUnknownListing = () -> service.update(randomId, "mirror", "clear mirror", new BigDecimal("14.00"));
         assertThatThrownBy(updateUnknownListing).isInstanceOf(EntityNotFoundException.class);
         assertThatThrownBy(updateUnknownListing).hasMessageContaining(randomId.toString());
+    }
 
+    @Test
+    void deletesTheListingByIdTest(){
+        FixedListing listing = service.execute("fiets", "goed fiets", new BigDecimal("30.00"));
+        service.delete(listing.getId());
+        assertThat(listingRepository.findById(listing.getId())).isEmpty();
+    }
+
+    @Test
+    void deletesAListingWithWrongIdTest(){
+        assertThatThrownBy(() -> service.delete(UUID.randomUUID())).isInstanceOf(EntityNotFoundException.class);
     }
 }

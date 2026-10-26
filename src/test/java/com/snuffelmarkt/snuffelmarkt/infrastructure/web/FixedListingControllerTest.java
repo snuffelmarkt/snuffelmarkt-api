@@ -21,6 +21,8 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -147,5 +149,20 @@ class FixedListingControllerTest {
 
         mockMvc.perform(post("/listings").contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest)))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deleteFixedListingByIdTest() throws Exception {
+        mockMvc.perform(delete("/listings/" + id)).andExpect(status().isNoContent());
+
+        verify(createFixedListingService).delete(id);
+    }
+
+    @Test
+    void deleteFixedListingWithWrongIdTest() throws Exception {
+        final UUID randomId = UUID.randomUUID();
+        doThrow(new EntityNotFoundException(randomId)).when(createFixedListingService).delete(randomId);
+
+        mockMvc.perform(delete("/listings/" + randomId)).andExpect(status().isNotFound());
     }
 }

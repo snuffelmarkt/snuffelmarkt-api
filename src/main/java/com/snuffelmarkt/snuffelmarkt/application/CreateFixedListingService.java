@@ -51,4 +51,12 @@ public class CreateFixedListingService {
         FixedListing updatedListing = new FixedListing(oldListing.getId(),  title, description, price, oldListing.getStatus(), oldListing.getCreatedAt());
        return repository.updateListing(listingId, updatedListing);
     }
+
+    public void delete(UUID listingId) {
+        FixedListing listing = repository.findById(listingId).orElse(null);
+        if (listing == null){
+            throw new EntityNotFoundException(listingId);
+        }
+        repository.deleteListing(listingId);
+    }
 }

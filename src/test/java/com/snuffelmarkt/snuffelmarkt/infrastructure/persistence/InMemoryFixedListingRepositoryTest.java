@@ -80,4 +80,11 @@ class InMemoryFixedListingRepositoryTest {
         repository.updateListing(first.getId(), second);
         assertThat(repository.findById(first.getId()).orElseThrow().getTitle()).contains("lamp");
     }
+    @Test
+    void deletingAListing(){
+        FixedListing listing = new FixedListing(UUID.randomUUID(), "fiets", "goed fiets", new BigDecimal("30.00"), ListingStatus.ACTIVE, Instant.now());
+        repository.saveListing(listing);
+        repository.deleteListing(listing.getId());
+        assertThat(repository.findById(listing.getId())).isEmpty();
+    }
 }

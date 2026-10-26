@@ -10,4 +10,5 @@ public interface FixedListingRepository {
     List<FixedListing> findAll();
     Optional<FixedListing> findById(UUID id);
     FixedListing updateListing(UUID id, FixedListing listing);
+    void deleteListing(UUID id);
 }

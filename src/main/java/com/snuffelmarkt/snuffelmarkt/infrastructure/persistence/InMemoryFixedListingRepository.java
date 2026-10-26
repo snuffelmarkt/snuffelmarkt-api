@@ -47,4 +47,15 @@ public class InMemoryFixedListingRepository implements FixedListingRepository {
             throw new IllegalArgumentException(String.format("listing with id %s not found", id));
         }
     }
+
+    @Override
+    public void deleteListing(UUID id){
+        if(listings.containsKey(id)){
+            listings.remove(id);
+        }
+        else  {
+            throw new IllegalArgumentException(String.format("listing with id %s not found", id));
+        }
+    }
+
 }
