@@ -1,10 +1,7 @@
 package com.snuffelmarkt.snuffelmarkt.domain.listing;
 
-import com.snuffelmarkt.snuffelmarkt.application.CreateFixedListingService;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.math.BigDecimal;
 import java.time.Instant;

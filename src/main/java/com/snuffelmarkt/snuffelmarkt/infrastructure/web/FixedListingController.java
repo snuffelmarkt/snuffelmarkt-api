@@ -1,11 +1,10 @@
 package com.snuffelmarkt.snuffelmarkt.infrastructure.web;
 
-import com.snuffelmarkt.snuffelmarkt.application.CreateFixedListingService;
+import com.snuffelmarkt.snuffelmarkt.application.FixedListingService;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.EntityNotFoundException;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListing;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -18,10 +17,10 @@ import java.util.UUID;
 @RequestMapping("/listings")
 public class FixedListingController {
 
-    private final CreateFixedListingService createFixedListingService;
+    private final FixedListingService fixedListingService;
 
-    public FixedListingController(CreateFixedListingService createFixedListingService) {
-        this.createFixedListingService = createFixedListingService;
+    public FixedListingController(FixedListingService fixedListingService) {
+        this.fixedListingService = fixedListingService;
     }
 
     private FixedListingResponse toResponse(FixedListing listing) {
@@ -34,7 +33,7 @@ public class FixedListingController {
     public ResponseEntity<List<FixedListingResponse>> read(){
         List<FixedListingResponse> responses = new ArrayList<>();
 
-        List<FixedListing> listings = createFixedListingService.getAll();
+        List<FixedListing> listings = fixedListingService.getAll();
         for (FixedListing listing : listings){
             responses.add(toResponse(listing));
         }
@@ -43,7 +42,7 @@ public class FixedListingController {
 
     @PostMapping
     public ResponseEntity<FixedListingResponse> create(@Valid @RequestBody FixedListingRequest request) {
-        FixedListing listing = createFixedListingService.execute(
+        FixedListing listing = fixedListingService.execute(
                 request.title(), request.description(), request.price());
 
         FixedListingResponse response = toResponse(listing);
@@ -52,7 +51,7 @@ public class FixedListingController {
 
     @GetMapping("/{id}")
     public ResponseEntity<FixedListingResponse> readById(@PathVariable UUID id){
-        Optional<FixedListing> listing = createFixedListingService.getById(id);
+        Optional<FixedListing> listing = fixedListingService.getById(id);
 
         return listing.map(this::toResponse)
                 .map(ResponseEntity::ok)
@@ -62,7 +61,7 @@ public class FixedListingController {
     @PutMapping("/{id}")
     public ResponseEntity<FixedListingResponse> update(@PathVariable UUID id, @RequestBody FixedListingRequest request) {
         try {
-            FixedListing updatedListing = createFixedListingService.update(id, request.title(), request.description(), request.price());
+            FixedListing updatedListing = fixedListingService.update(id, request.title(), request.description(), request.price());
             FixedListingResponse response = toResponse(updatedListing);
             return ResponseEntity.ok(response);
         } catch (EntityNotFoundException e) {
@@ -73,7 +72,7 @@ public class FixedListingController {
     @DeleteMapping("/{id}")
     public ResponseEntity<FixedListingResponse> delete(@PathVariable UUID id){
         try {
-            createFixedListingService.delete(id);
+            fixedListingService.delete(id);
             return ResponseEntity.noContent().build();
         } catch (EntityNotFoundException e) {
             return ResponseEntity.notFound().build();

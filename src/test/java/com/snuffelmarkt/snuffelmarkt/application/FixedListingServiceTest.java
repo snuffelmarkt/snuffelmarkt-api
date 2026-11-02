@@ -17,15 +17,14 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class CreateFixedListingServiceTest {
+class FixedListingServiceTest {
     private FixedListingRepository listingRepository;
-    private CreateFixedListingService service;
+    private FixedListingService service;
 
     @BeforeEach
     void setUp() {
         listingRepository = new InMemoryFixedListingRepository();
-        service = new CreateFixedListingService(listingRepository);
-
+        service = new FixedListingService(listingRepository);
     }
 
     @Test

@@ -13,10 +13,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
-public class CreateFixedListingService {
+public class FixedListingService {
     private final FixedListingRepository repository;
 
-    public CreateFixedListingService(FixedListingRepository repository) {
+    public FixedListingService(FixedListingRepository repository) {
         this.repository = repository;
     }
 
