@@ -1,5 +1,10 @@
 stages:
+  - build
   - test
+
+
+default:
+  image: eclipse-temurin:25-jdk
 
 variables:
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
@@ -13,9 +18,17 @@ cache:
     - .gradle/wrapper
     - .gradle/caches
 
+build:
+  stage: build
+  script:
+    - ./gradlew assemble --no-daemon
+  artifacts:
+    paths:
+      - build/libs/*.jar
+    expire_in: 1 week
+
 test:
   stage: test
-  image: eclipse-temurin:25-jdk
   script:
     - ./gradlew test --no-daemon
   artifacts:
@@ -23,5 +36,6 @@ test:
     reports:
       junit: build/test-results/test/**/*.xml
     paths:
+      - build/reports/jacoco/test
       - build/reports/tests/test
     expire_in: 1 week
