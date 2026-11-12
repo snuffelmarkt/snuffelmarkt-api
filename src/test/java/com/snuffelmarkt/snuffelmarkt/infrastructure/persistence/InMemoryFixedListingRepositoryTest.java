@@ -54,22 +54,6 @@ class InMemoryFixedListingRepositoryTest {
 
         assertThat(repository.findAll()).contains(first, second);
     }
-
-    @Test
-    void savingAListingWithAnExistingIdReplacesIt() {
-        UUID id = UUID.randomUUID();
-        FixedListing original = new FixedListing(id, "fiets", "goed fiets",
-                new BigDecimal("30.00"), ListingStatus.ACTIVE, Instant.now());
-        FixedListing changed = new FixedListing(id, "fiets", "goed fiets",
-                new BigDecimal("25.00"), ListingStatus.ACTIVE, original.getCreatedAt());
-
-        repository.saveListing(original);
-        repository.saveListing(changed);
-
-        assertThat(repository.findById(id)).contains(changed);
-        assertThat(repository.findAll()).hasSize(1);
-    }
-
     @Test
     void updatingAListing(){
         FixedListing first = new FixedListing(UUID.randomUUID(), "fiets", "goed fiets",
@@ -77,8 +61,9 @@ class InMemoryFixedListingRepositoryTest {
         FixedListing second = new FixedListing(first.getId(),"lamp", "werkende lamp",
                 new BigDecimal("10.00"), ListingStatus.ACTIVE, Instant.now());
         repository.saveListing(first);
-        repository.updateListing(first.getId(), second);
+        repository.saveListing(second);
         assertThat(repository.findById(first.getId()).orElseThrow().getTitle()).contains("lamp");
+        assertThat(repository.findAll()).hasSize(1);
     }
     @Test
     void deletingAListing(){

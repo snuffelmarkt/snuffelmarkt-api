@@ -49,7 +49,7 @@ public class FixedListingService {
             throw new EntityNotFoundException(listingId);
         }
         FixedListing updatedListing = new FixedListing(oldListing.getId(),  title, description, price, oldListing.getStatus(), oldListing.getCreatedAt());
-       return repository.updateListing(listingId, updatedListing);
+       return repository.saveListing(updatedListing);
     }
 
     public void delete(UUID listingId) {

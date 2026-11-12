@@ -66,8 +66,9 @@ class FixedListingServiceTest {
         FixedListing existing = new FixedListing(UUID.randomUUID(), "fiets", "goed fiets", new BigDecimal("30.00"), ListingStatus.ACTIVE, Instant.now());
         listingRepository.saveListing(existing);
 
-        service.update(existing.getId(),"mirror", "clear mirror", new BigDecimal("14.00"));
+        FixedListing updated = service.update(existing.getId(),"mirror", "clear mirror", new BigDecimal("14.00"));
         assertThat(listingRepository.findById(existing.getId()).orElseThrow().getTitle()).isEqualTo("mirror");
+        assertThat(listingRepository.findById(updated.getId()).orElseThrow().getTitle()).isEqualTo("mirror");
     }
 
     @Test
