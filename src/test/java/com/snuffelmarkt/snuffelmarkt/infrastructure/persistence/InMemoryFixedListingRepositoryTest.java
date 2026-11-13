@@ -1,15 +1,12 @@
 package com.snuffelmarkt.snuffelmarkt.infrastructure.persistence;
 
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListing;
-import com.snuffelmarkt.snuffelmarkt.domain.listing.ListingStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.util.Optional;
 import java.util.UUID;
 
+import static com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListingBuilder.aFixedListing;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -23,8 +20,7 @@ class InMemoryFixedListingRepositoryTest {
 
     @Test
     void savesAndFindsAListingById() {
-        FixedListing listing = new FixedListing(UUID.randomUUID(), "fiets", "goed fiets",
-                new BigDecimal("30.00"), ListingStatus.ACTIVE, Instant.now());
+        FixedListing listing = aFixedListing().build();
 
         repository.saveListing(listing);
 
@@ -44,10 +40,8 @@ class InMemoryFixedListingRepositoryTest {
 
     @Test
     void findAllReturnsAllSavedListings() {
-        FixedListing first = new FixedListing(UUID.randomUUID(), "fiets", "goed fiets",
-                new BigDecimal("30.00"), ListingStatus.ACTIVE, Instant.now());
-        FixedListing second = new FixedListing(UUID.randomUUID(), "lamp", "werkende lamp",
-                new BigDecimal("10.00"), ListingStatus.ACTIVE, Instant.now());
+        FixedListing first = aFixedListing().build();
+        FixedListing second = aFixedListing().build();
 
         repository.saveListing(first);
         repository.saveListing(second);
@@ -56,10 +50,8 @@ class InMemoryFixedListingRepositoryTest {
     }
     @Test
     void updatingAListing(){
-        FixedListing first = new FixedListing(UUID.randomUUID(), "fiets", "goed fiets",
-                new BigDecimal("30.00"), ListingStatus.ACTIVE, Instant.now());
-        FixedListing second = new FixedListing(first.getId(),"lamp", "werkende lamp",
-                new BigDecimal("10.00"), ListingStatus.ACTIVE, Instant.now());
+        FixedListing first = aFixedListing().withTitle("fiets").build();
+        FixedListing second = aFixedListing().withId(first.getId()).withTitle("lamp").build();
         repository.saveListing(first);
         repository.saveListing(second);
         assertThat(repository.findById(first.getId()).orElseThrow().getTitle()).contains("lamp");
@@ -67,7 +59,7 @@ class InMemoryFixedListingRepositoryTest {
     }
     @Test
     void deletingAListing(){
-        FixedListing listing = new FixedListing(UUID.randomUUID(), "fiets", "goed fiets", new BigDecimal("30.00"), ListingStatus.ACTIVE, Instant.now());
+        FixedListing listing = aFixedListing().build();
         repository.saveListing(listing);
         repository.deleteListing(listing.getId());
         assertThat(repository.findById(listing.getId())).isEmpty();

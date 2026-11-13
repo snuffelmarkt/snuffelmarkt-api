@@ -3,7 +3,6 @@ package com.snuffelmarkt.snuffelmarkt.infrastructure.web;
 import com.snuffelmarkt.snuffelmarkt.application.FixedListingService;
 import com.snuffelmarkt.snuffelmarkt.domain.exceptions.ListingNotFoundException;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListing;
-import com.snuffelmarkt.snuffelmarkt.domain.listing.ListingStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,10 +13,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import static com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListingBuilder.aFixedListing;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
@@ -43,27 +42,26 @@ class FixedListingControllerTest {
     @BeforeEach
     void setUp() {
         id = UUID.randomUUID();
-        firstListing = new FixedListing(id, "fiets", "goed fiets",
-                new BigDecimal("30.00"), ListingStatus.ACTIVE, Instant.now());
-        secondListing =new FixedListing(UUID.randomUUID(), "lamp", "werkende lamp",
-                new BigDecimal("10.00"), ListingStatus.ACTIVE, Instant.now());
+        firstListing = aFixedListing().withId(id).build();
+        secondListing = aFixedListing().withTitle("lamp").withDescription("werkende lamp")
+                .withPrice(new BigDecimal("10.00")).build();
     }
 
     @Test
     void createsAFixedListing() throws Exception {
-        when(fixedListingService.create("fiets", "goed fiets", new BigDecimal("30.00")))
+        when(fixedListingService.create("fiets", "goede fiets", new BigDecimal("30.00")))
                 .thenReturn(firstListing);
 
         mockMvc.perform(post("/listings")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"title": "fiets", "description": "goed fiets", "price": 30.00}
+                                {"title": "fiets", "description": "goede fiets", "price": 30.00}
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "/listings/" + id))
                 .andExpect(jsonPath("$.id").value(id.toString()))
                 .andExpect(jsonPath("$.title").value("fiets"))
-                .andExpect(jsonPath("$.description").value("goed fiets"))
+                .andExpect(jsonPath("$.description").value("goede fiets"))
                 .andExpect(jsonPath("$.price").value(30.00))
                 .andExpect(jsonPath("$.status").value("ACTIVE"))
                 .andExpect(jsonPath("$.createdAt").exists());
@@ -92,7 +90,7 @@ class FixedListingControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id.toString()))
                 .andExpect(jsonPath("$.title").value("fiets"))
-                .andExpect(jsonPath("$.description").value("goed fiets"))
+                .andExpect(jsonPath("$.description").value("goede fiets"))
                 .andExpect(jsonPath("$.price").value(30.00))
                 .andExpect(jsonPath("$.status").value("ACTIVE"))
                 .andExpect(jsonPath("$.createdAt").exists());
@@ -110,7 +108,14 @@ class FixedListingControllerTest {
     @Test
     void updateFixedListingById() throws Exception {
        FixedListingRequest fixedListingRequest = new FixedListingRequest("bike", "nice bike", new BigDecimal("30.00"));
-       FixedListing updatedListing = new FixedListing(firstListing.getId(), fixedListingRequest.title(), fixedListingRequest.description(), fixedListingRequest.price(), firstListing.getStatus(), firstListing.getCreatedAt());
+       FixedListing updatedListing = aFixedListing()
+               .withId(firstListing.getId())
+               .withTitle(fixedListingRequest.title())
+               .withDescription(fixedListingRequest.description())
+               .withPrice(fixedListingRequest.price())
+               .withStatus(firstListing.getStatus())
+               .withCreatedAt(firstListing.getCreatedAt())
+               .build();
        when(fixedListingService.update(firstListing.getId(),fixedListingRequest.title(), fixedListingRequest.description(), fixedListingRequest.price())).thenReturn(updatedListing);
 
        mockMvc.perform(put("/listings/" + id).contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest))).andExpect(status().isOk())

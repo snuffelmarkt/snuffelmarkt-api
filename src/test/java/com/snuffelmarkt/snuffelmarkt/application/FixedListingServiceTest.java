@@ -10,9 +10,9 @@ import org.junit.jupiter.api.Test;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.util.UUID;
 
+import static com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListingBuilder.aFixedListing;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -64,7 +64,7 @@ class FixedListingServiceTest {
 
     @Test
     void updatesTheTitleOfAnExistingListing() {
-        FixedListing existing = new FixedListing(UUID.randomUUID(), "fiets", "goed fiets", new BigDecimal("30.00"), ListingStatus.ACTIVE, Instant.now());
+        FixedListing existing = aFixedListing().build();
         listingRepository.saveListing(existing);
 
         FixedListing updated = service.update(existing.getId(),"mirror", "clear mirror", new BigDecimal("14.00"));
