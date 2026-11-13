@@ -34,4 +34,14 @@ class ListingSeederTest {
         assertThat(listings).allMatch(listing -> listing.getStatus() == ListingStatus.ACTIVE);
         assertThat(listings).extracting(FixedListing::getId).doesNotHaveDuplicates();
     }
+
+    @Test
+    void doesNotSeedAgainWhenListingsAlreadyExist() {
+        seeder.run(null);
+        int seededCount = repository.findAll().size();
+
+        seeder.run(null);
+
+        assertThat(repository.findAll()).hasSize(seededCount);
+    }
 }
