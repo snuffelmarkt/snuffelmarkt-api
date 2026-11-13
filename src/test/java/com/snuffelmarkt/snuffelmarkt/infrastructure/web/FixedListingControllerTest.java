@@ -10,6 +10,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultMatcher;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
@@ -49,22 +50,17 @@ class FixedListingControllerTest {
 
     @Test
     void createsAFixedListing() throws Exception {
-        when(fixedListingService.create("fiets", "goede fiets", new BigDecimal("30.00")))
+        FixedListingRequest request = new FixedListingRequest(
+                firstListing.getTitle(), firstListing.getDescription(), firstListing.getPrice());
+        when(fixedListingService.create(request.title(), request.description(), request.price()))
                 .thenReturn(firstListing);
 
         mockMvc.perform(post("/listings")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"title": "fiets", "description": "goede fiets", "price": 30.00}
-                                """))
+                        .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "/listings/" + id))
-                .andExpect(jsonPath("$.id").value(id.toString()))
-                .andExpect(jsonPath("$.title").value("fiets"))
-                .andExpect(jsonPath("$.description").value("goede fiets"))
-                .andExpect(jsonPath("$.price").value(30.00))
-                .andExpect(jsonPath("$.status").value("ACTIVE"))
-                .andExpect(jsonPath("$.createdAt").exists());
+                .andExpectAll(isListing(firstListing));
     }
 
     @Test
@@ -74,12 +70,8 @@ class FixedListingControllerTest {
         mockMvc.perform(get("/listings"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))
-                .andExpect(jsonPath("$[0].id").value(firstListing.getId().toString()))
-                .andExpect(jsonPath("$[0].title").value("fiets"))
-                .andExpect(jsonPath("$[0].price").value(30.00))
-                .andExpect(jsonPath("$[1].id").value(secondListing.getId().toString()))
-                .andExpect(jsonPath("$[1].title").value("lamp"))
-                .andExpect(jsonPath("$[1].price").value(10.00));
+                .andExpectAll(isListingAt("$[0]", firstListing))
+                .andExpectAll(isListingAt("$[1]", secondListing));
     }
 
     @Test
@@ -88,12 +80,7 @@ class FixedListingControllerTest {
 
         mockMvc.perform(get("/listings/" + id))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(id.toString()))
-                .andExpect(jsonPath("$.title").value("fiets"))
-                .andExpect(jsonPath("$.description").value("goede fiets"))
-                .andExpect(jsonPath("$.price").value(30.00))
-                .andExpect(jsonPath("$.status").value("ACTIVE"))
-                .andExpect(jsonPath("$.createdAt").exists());
+                .andExpectAll(isListing(firstListing));
     }
 
     @Test
@@ -119,12 +106,7 @@ class FixedListingControllerTest {
        when(fixedListingService.update(firstListing.getId(),fixedListingRequest.title(), fixedListingRequest.description(), fixedListingRequest.price())).thenReturn(updatedListing);
 
        mockMvc.perform(put("/listings/" + id).contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest))).andExpect(status().isOk())
-               .andExpect(jsonPath("$.id").value(updatedListing.getId().toString()))
-               .andExpect(jsonPath("$.title").value(fixedListingRequest.title()))
-               .andExpect(jsonPath("$.description").value(fixedListingRequest.description()))
-               .andExpect(jsonPath("$.price").value(30.00))
-               .andExpect(jsonPath("$.status").value("ACTIVE"))
-               .andExpect(jsonPath("$.createdAt").exists());
+               .andExpectAll(isListing(updatedListing));
 
     }
 
@@ -174,5 +156,20 @@ class FixedListingControllerTest {
         doThrow(new ListingNotFoundException(randomId)).when(fixedListingService).delete(randomId);
 
         mockMvc.perform(delete("/listings/" + randomId)).andExpect(status().isNotFound());
+    }
+
+    private static ResultMatcher[] isListing(FixedListing expected) {
+        return isListingAt("$", expected);
+    }
+
+    private static ResultMatcher[] isListingAt(String path, FixedListing expected) {
+        return new ResultMatcher[] {
+                jsonPath(path + ".id").value(expected.getId().toString()),
+                jsonPath(path + ".title").value(expected.getTitle()),
+                jsonPath(path + ".description").value(expected.getDescription()),
+                jsonPath(path + ".price").value(expected.getPrice().doubleValue()),
+                jsonPath(path + ".status").value(expected.getStatus().name()),
+                jsonPath(path + ".createdAt").exists()
+        };
     }
 }
