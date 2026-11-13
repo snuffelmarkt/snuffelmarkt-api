@@ -3,11 +3,9 @@ package com.snuffelmarkt.snuffelmarkt.infrastructure.persistence;
 
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListing;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListingRepository;
-import org.springframework.stereotype.Repository;
 
 import java.util.*;
 
-@Repository
 public class InMemoryFixedListingRepository implements FixedListingRepository {
     private final Map<UUID,FixedListing> listings = new HashMap<>();
 
