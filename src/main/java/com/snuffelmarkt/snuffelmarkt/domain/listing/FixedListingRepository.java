@@ -10,3 +10,4 @@ public interface FixedListingRepository {
     Optional<FixedListing> findById(UUID id);
     void deleteListing(UUID id);
 }
+// test for ci/cd
