@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:18.6-alpine
+    environment:
+      POSTGRES_DB: snuffelmarkt
+      POSTGRES_USER: snuffelmarkt
+      POSTGRES_PASSWORD: snuffelmarkt
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+
+volumes:
+  postgres-data:

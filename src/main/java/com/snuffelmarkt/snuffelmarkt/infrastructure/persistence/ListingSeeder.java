@@ -22,6 +22,9 @@ public class ListingSeeder implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
+        if (!repository.findAll().isEmpty()) {
+            return;
+        }
         seed("Gazelle stadsfiets", "Degelijke damesfiets, 7 versnellingen, nieuwe banden.", "185.00", 1);
         seed("IKEA Billy boekenkast", "Wit, 80x202 cm. Zelf ophalen in Eindhoven.", "25.00", 2);
         seed("PlayStation 5", "Met twee controllers en FIFA. Werkt perfect.", "350.00", 3);
