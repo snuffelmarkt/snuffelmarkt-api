@@ -51,7 +51,7 @@ class FixedListingControllerTest {
 
     @Test
     void createsAFixedListing() throws Exception {
-        when(fixedListingService.execute("fiets", "goed fiets", new BigDecimal("30.00")))
+        when(fixedListingService.create("fiets", "goed fiets", new BigDecimal("30.00")))
                 .thenReturn(firstListing);
 
         mockMvc.perform(post("/listings")

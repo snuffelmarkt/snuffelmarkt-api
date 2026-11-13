@@ -1,7 +1,6 @@
 package com.snuffelmarkt.snuffelmarkt.infrastructure.web;
 
 import com.snuffelmarkt.snuffelmarkt.application.FixedListingService;
-import com.snuffelmarkt.snuffelmarkt.domain.exceptions.ListingNotFoundException;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListing;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -10,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @RestController
@@ -42,7 +40,7 @@ public class FixedListingController {
 
     @PostMapping
     public ResponseEntity<FixedListingResponse> create(@Valid @RequestBody FixedListingRequest request) {
-        FixedListing listing = fixedListingService.execute(
+        FixedListing listing = fixedListingService.create(
                 request.title(), request.description(), request.price());
 
         FixedListingResponse response = toResponse(listing);

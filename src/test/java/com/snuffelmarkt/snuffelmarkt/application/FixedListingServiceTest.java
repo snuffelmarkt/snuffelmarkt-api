@@ -28,7 +28,7 @@ class FixedListingServiceTest {
 
     @Test
     void createAFixedListing() {
-        FixedListing listing = service.execute("fiets", "goed fiets", new BigDecimal("30.00"));
+        FixedListing listing = service.create("fiets", "goed fiets", new BigDecimal("30.00"));
 
         assertThat(listing.getTitle()).isEqualTo("fiets");
         assertThat(listing.getDescription()).isEqualTo("goed fiets");
@@ -41,7 +41,7 @@ class FixedListingServiceTest {
 
     @Test
     void getAFixedListingByIdTest(){
-        FixedListing listing = service.execute("fiets", "fiets", new BigDecimal("30.00"));
+        FixedListing listing = service.create("fiets", "fiets", new BigDecimal("30.00"));
 
         FixedListing fetchedFixedListing = service.getById(listing.getId());
 
@@ -82,7 +82,7 @@ class FixedListingServiceTest {
 
     @Test
     void deletesTheListingByIdTest(){
-        FixedListing listing = service.execute("fiets", "goed fiets", new BigDecimal("30.00"));
+        FixedListing listing = service.create("fiets", "goed fiets", new BigDecimal("30.00"));
         service.delete(listing.getId());
         assertThat(listingRepository.findById(listing.getId())).isEmpty();
     }

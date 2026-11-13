@@ -19,7 +19,7 @@ public class FixedListingService {
         this.fixedListingRepository = fixedListingRepository;
     }
 
-    public FixedListing execute(String title, String description, BigDecimal price){
+    public FixedListing create(String title, String description, BigDecimal price){
         UUID uuid = UUID.randomUUID();
         Instant createdAt = Instant.now();
 
