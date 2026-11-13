@@ -28,22 +28,15 @@ public class InMemoryFixedListingRepository implements FixedListingRepository {
 
     @Override
     public Optional<FixedListing> findById(UUID id){
-        for(FixedListing listing : listings.values()){
-            if(listing.getId().equals(id)){
-                return Optional.of(listing);
-            }
+        if (id == null){
+            throw new IllegalArgumentException("Id can't be null");
         }
-        return Optional.empty();
+        return Optional.ofNullable(listings.get(id));
     }
 
     @Override
     public void deleteListing(UUID id){
-        if(listings.containsKey(id)){
             listings.remove(id);
-        }
-        else  {
-            throw new IllegalArgumentException(String.format("listing with id %s not found", id));
-        }
     }
 
 }

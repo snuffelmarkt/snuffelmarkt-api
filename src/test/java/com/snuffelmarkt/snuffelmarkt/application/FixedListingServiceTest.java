@@ -1,6 +1,6 @@
 package com.snuffelmarkt.snuffelmarkt.application;
 
-import com.snuffelmarkt.snuffelmarkt.domain.listing.EntityNotFoundException;
+import com.snuffelmarkt.snuffelmarkt.domain.exceptions.ListingNotFoundException;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListing;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListingRepository;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.ListingStatus;
@@ -11,7 +11,6 @@ import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -44,16 +43,18 @@ class FixedListingServiceTest {
     void getAFixedListingByIdTest(){
         FixedListing listing = service.execute("fiets", "fiets", new BigDecimal("30.00"));
 
-        FixedListing fetchedFixedListing = (service.getById(listing.getId())).orElseThrow();
+        FixedListing fetchedFixedListing = service.getById(listing.getId());
 
         assertThat(listing).isEqualTo(fetchedFixedListing);
     }
 
     @Test
-    void returnEmptyWhenFixedListingByIdDoesNotExistTest(){
-        Optional<FixedListing> fetched = service.getById(UUID.randomUUID());
+    void throwsListingNotFoundWhenFixedListingByIdDoesNotExistTest(){
+        UUID unknownId = UUID.randomUUID();
 
-        assertThat(fetched).isEmpty();
+        assertThatThrownBy(() -> service.getById(unknownId))
+                .isInstanceOf(ListingNotFoundException.class)
+                .hasMessageContaining(unknownId.toString());
     }
 
    @Test
@@ -75,7 +76,7 @@ class FixedListingServiceTest {
     void returnEntityNotFoundExceptionTest(){
         UUID randomId = UUID.randomUUID();
         ThrowingCallable updateUnknownListing = () -> service.update(randomId, "mirror", "clear mirror", new BigDecimal("14.00"));
-        assertThatThrownBy(updateUnknownListing).isInstanceOf(EntityNotFoundException.class);
+        assertThatThrownBy(updateUnknownListing).isInstanceOf(ListingNotFoundException.class);
         assertThatThrownBy(updateUnknownListing).hasMessageContaining(randomId.toString());
     }
 
@@ -88,6 +89,6 @@ class FixedListingServiceTest {
 
     @Test
     void deletesAListingWithWrongIdTest(){
-        assertThatThrownBy(() -> service.delete(UUID.randomUUID())).isInstanceOf(EntityNotFoundException.class);
+        assertThatThrownBy(() -> service.delete(UUID.randomUUID())).isInstanceOf(ListingNotFoundException.class);
     }
 }

@@ -1,7 +1,7 @@
 package com.snuffelmarkt.snuffelmarkt.infrastructure.web;
 
 import com.snuffelmarkt.snuffelmarkt.application.FixedListingService;
-import com.snuffelmarkt.snuffelmarkt.domain.listing.EntityNotFoundException;
+import com.snuffelmarkt.snuffelmarkt.domain.exceptions.ListingNotFoundException;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListing;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.ListingStatus;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,10 +16,8 @@ import tools.jackson.databind.json.JsonMapper;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
@@ -88,7 +86,7 @@ class FixedListingControllerTest {
 
     @Test
     void getFixedListingById() throws Exception {
-        when(fixedListingService.getById(id)).thenReturn(Optional.of(firstListing));
+        when(fixedListingService.getById(id)).thenReturn(firstListing);
 
         mockMvc.perform(get("/listings/" + id))
                 .andExpect(status().isOk())
@@ -103,7 +101,7 @@ class FixedListingControllerTest {
     @Test
     void getFixedListingByIdReturnsNotFoundWhenMissing() throws Exception {
         UUID unknownId = UUID.randomUUID();
-        when(fixedListingService.getById(unknownId)).thenReturn(Optional.empty());
+        when(fixedListingService.getById(unknownId)).thenThrow(new ListingNotFoundException(unknownId));
 
         mockMvc.perform(get("/listings/" + unknownId))
                 .andExpect(status().isNotFound());
@@ -129,7 +127,7 @@ class FixedListingControllerTest {
    void updateReturnsTheCorrectExceptionTitle() throws Exception {
         final UUID randomId = UUID.randomUUID();
         FixedListingRequest fixedListingRequest = new FixedListingRequest("bike", "nice bike", new BigDecimal("30.00"));
-        when(fixedListingService.update(randomId,fixedListingRequest.title(), fixedListingRequest.description(), fixedListingRequest.price())).thenThrow(new EntityNotFoundException(randomId));
+        when(fixedListingService.update(randomId,fixedListingRequest.title(), fixedListingRequest.description(), fixedListingRequest.price())).thenThrow(new ListingNotFoundException(randomId));
 
        mockMvc.perform(put("/listings/" + randomId)
                 .contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest))).andExpect(status().isNotFound());
@@ -139,6 +137,13 @@ class FixedListingControllerTest {
     void rejectBlankTitleListingTest() throws Exception {
         FixedListingRequest fixedListingRequest = new FixedListingRequest("", "nice bike", new BigDecimal("30.00"));
         mockMvc.perform(post("/listings").contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rejectBlankTitleOnUpdateTest() throws Exception {
+        FixedListingRequest fixedListingRequest = new FixedListingRequest("", "nice bike", new BigDecimal("30.00"));
+        mockMvc.perform(put("/listings/" + id).contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -161,7 +166,7 @@ class FixedListingControllerTest {
     @Test
     void deleteFixedListingWithWrongIdTest() throws Exception {
         final UUID randomId = UUID.randomUUID();
-        doThrow(new EntityNotFoundException(randomId)).when(fixedListingService).delete(randomId);
+        doThrow(new ListingNotFoundException(randomId)).when(fixedListingService).delete(randomId);
 
         mockMvc.perform(delete("/listings/" + randomId)).andExpect(status().isNotFound());
     }
