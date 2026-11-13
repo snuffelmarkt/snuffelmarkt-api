@@ -1,6 +1,6 @@
 package com.snuffelmarkt.snuffelmarkt.application;
 
-import com.snuffelmarkt.snuffelmarkt.domain.listing.EntityNotFoundException;
+import com.snuffelmarkt.snuffelmarkt.domain.exceptions.ListingNotFoundException;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListing;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListingRepository;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.ListingStatus;
@@ -10,10 +10,9 @@ import org.junit.jupiter.api.Test;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 
 import java.math.BigDecimal;
-import java.time.Instant;
-import java.util.Optional;
 import java.util.UUID;
 
+import static com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListingBuilder.aFixedListing;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -29,7 +28,7 @@ class FixedListingServiceTest {
 
     @Test
     void createAFixedListing() {
-        FixedListing listing = service.execute("fiets", "goed fiets", new BigDecimal("30.00"));
+        FixedListing listing = service.create("fiets", "goed fiets", new BigDecimal("30.00"));
 
         assertThat(listing.getTitle()).isEqualTo("fiets");
         assertThat(listing.getDescription()).isEqualTo("goed fiets");
@@ -42,18 +41,20 @@ class FixedListingServiceTest {
 
     @Test
     void getAFixedListingByIdTest(){
-        FixedListing listing = service.execute("fiets", "fiets", new BigDecimal("30.00"));
+        FixedListing listing = service.create("fiets", "fiets", new BigDecimal("30.00"));
 
-        FixedListing fetchedFixedListing = (service.getById(listing.getId())).orElseThrow();
+        FixedListing fetchedFixedListing = service.getById(listing.getId());
 
         assertThat(listing).isEqualTo(fetchedFixedListing);
     }
 
     @Test
-    void returnEmptyWhenFixedListingByIdDoesNotExistTest(){
-        Optional<FixedListing> fetched = service.getById(UUID.randomUUID());
+    void throwsListingNotFoundWhenFixedListingByIdDoesNotExistTest(){
+        UUID unknownId = UUID.randomUUID();
 
-        assertThat(fetched).isEmpty();
+        assertThatThrownBy(() -> service.getById(unknownId))
+                .isInstanceOf(ListingNotFoundException.class)
+                .hasMessageContaining(unknownId.toString());
     }
 
    @Test
@@ -63,30 +64,31 @@ class FixedListingServiceTest {
 
     @Test
     void updatesTheTitleOfAnExistingListing() {
-        FixedListing existing = new FixedListing(UUID.randomUUID(), "fiets", "goed fiets", new BigDecimal("30.00"), ListingStatus.ACTIVE, Instant.now());
+        FixedListing existing = aFixedListing().build();
         listingRepository.saveListing(existing);
 
-        service.update(existing.getId(),"mirror", "clear mirror", new BigDecimal("14.00"));
+        FixedListing updated = service.update(existing.getId(),"mirror", "clear mirror", new BigDecimal("14.00"));
         assertThat(listingRepository.findById(existing.getId()).orElseThrow().getTitle()).isEqualTo("mirror");
+        assertThat(listingRepository.findById(updated.getId()).orElseThrow().getTitle()).isEqualTo("mirror");
     }
 
     @Test
     void returnEntityNotFoundExceptionTest(){
         UUID randomId = UUID.randomUUID();
         ThrowingCallable updateUnknownListing = () -> service.update(randomId, "mirror", "clear mirror", new BigDecimal("14.00"));
-        assertThatThrownBy(updateUnknownListing).isInstanceOf(EntityNotFoundException.class);
+        assertThatThrownBy(updateUnknownListing).isInstanceOf(ListingNotFoundException.class);
         assertThatThrownBy(updateUnknownListing).hasMessageContaining(randomId.toString());
     }
 
     @Test
     void deletesTheListingByIdTest(){
-        FixedListing listing = service.execute("fiets", "goed fiets", new BigDecimal("30.00"));
+        FixedListing listing = service.create("fiets", "goed fiets", new BigDecimal("30.00"));
         service.delete(listing.getId());
         assertThat(listingRepository.findById(listing.getId())).isEmpty();
     }
 
     @Test
     void deletesAListingWithWrongIdTest(){
-        assertThatThrownBy(() -> service.delete(UUID.randomUUID())).isInstanceOf(EntityNotFoundException.class);
+        assertThatThrownBy(() -> service.delete(UUID.randomUUID())).isInstanceOf(ListingNotFoundException.class);
     }
 }

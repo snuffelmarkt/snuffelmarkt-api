@@ -13,11 +13,12 @@ public class InMemoryFixedListingRepository implements FixedListingRepository {
 
 
     @Override
-    public void saveListing(FixedListing listing) {
+    public FixedListing saveListing(FixedListing listing) {
         if (listing == null){
             throw new IllegalArgumentException("listing can not be null");
         }
         listings.put(listing.getId(), listing);
+        return listing;
     }
 
     @Override
@@ -27,35 +28,15 @@ public class InMemoryFixedListingRepository implements FixedListingRepository {
 
     @Override
     public Optional<FixedListing> findById(UUID id){
-        for(FixedListing listing : listings.values()){
-            if(listing.getId().equals(id)){
-                return Optional.of(listing);
-            }
+        if (id == null){
+            throw new IllegalArgumentException("Id can't be null");
         }
-        return Optional.empty();
-    }
-
-    @Override
-    public FixedListing updateListing(UUID id, FixedListing listing) {
-        if(listing == null){
-            throw new IllegalArgumentException("listing can not be null");
-        }
-        if (listings.containsKey(id)){
-            listings.replace(id, listing);
-            return listing;
-        } else {
-            throw new IllegalArgumentException(String.format("listing with id %s not found", id));
-        }
+        return Optional.ofNullable(listings.get(id));
     }
 
     @Override
     public void deleteListing(UUID id){
-        if(listings.containsKey(id)){
             listings.remove(id);
-        }
-        else  {
-            throw new IllegalArgumentException(String.format("listing with id %s not found", id));
-        }
     }
 
 }

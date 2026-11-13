@@ -1,6 +1,6 @@
 package com.snuffelmarkt.snuffelmarkt.application;
 
-import com.snuffelmarkt.snuffelmarkt.domain.listing.EntityNotFoundException;
+import com.snuffelmarkt.snuffelmarkt.domain.exceptions.ListingNotFoundException;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListing;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.FixedListingRepository;
 import com.snuffelmarkt.snuffelmarkt.domain.listing.ListingStatus;
@@ -9,54 +9,45 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
 public class FixedListingService {
-    private final FixedListingRepository repository;
+    private final FixedListingRepository fixedListingRepository;
 
-    public FixedListingService(FixedListingRepository repository) {
-        this.repository = repository;
+    public FixedListingService(FixedListingRepository fixedListingRepository) {
+        this.fixedListingRepository = fixedListingRepository;
     }
 
-    public FixedListing execute(String title, String description, BigDecimal price){
+    public FixedListing create(String title, String description, BigDecimal price){
         UUID uuid = UUID.randomUUID();
         Instant createdAt = Instant.now();
 
         FixedListing listing = new FixedListing(uuid, title, description, price, ListingStatus.ACTIVE, createdAt);
-        repository.saveListing(listing);
+        fixedListingRepository.saveListing(listing);
         return listing;
     }
 
     public List<FixedListing> getAll(){
-        return repository.findAll();
+        return fixedListingRepository.findAll();
     }
 
-    public Optional<FixedListing> getById(UUID id){
+    public FixedListing getById(UUID id){
         if (id == null){
             throw new IllegalArgumentException("id must not be null");
         }
-        return  repository.findById(id);
+        return fixedListingRepository.findById(id).orElseThrow(() -> new ListingNotFoundException(id));
     }
 
     public FixedListing update(UUID listingId, String title, String description, BigDecimal price) {
-        if (title == null || description == null || price == null){
-            throw new IllegalArgumentException("The listing's values must not be null");
-        }
-        FixedListing oldListing = repository.findById(listingId).orElse(null);
-        if (oldListing == null){
-            throw new EntityNotFoundException(listingId);
-        }
+        FixedListing oldListing = fixedListingRepository.findById(listingId).orElseThrow(() -> new ListingNotFoundException(listingId));
         FixedListing updatedListing = new FixedListing(oldListing.getId(),  title, description, price, oldListing.getStatus(), oldListing.getCreatedAt());
-       return repository.updateListing(listingId, updatedListing);
+       return fixedListingRepository.saveListing(updatedListing);
     }
 
     public void delete(UUID listingId) {
-        FixedListing listing = repository.findById(listingId).orElse(null);
-        if (listing == null){
-            throw new EntityNotFoundException(listingId);
-        }
-        repository.deleteListing(listingId);
+        fixedListingRepository.findById(listingId).orElseThrow(() -> new ListingNotFoundException(listingId));
+
+        fixedListingRepository.deleteListing(listingId);
     }
 }
