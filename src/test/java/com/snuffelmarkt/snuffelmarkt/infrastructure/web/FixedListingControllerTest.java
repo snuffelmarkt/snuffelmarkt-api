@@ -57,11 +57,11 @@ class FixedListingControllerTest {
         when(fixedListingService.create(request.title(), request.description(), request.price()))
                 .thenReturn(firstListing);
 
-        mockMvc.perform(post("/listings")
+        mockMvc.perform(post("/api/listings")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
-                .andExpect(header().string("Location", "/listings/" + id))
+                .andExpect(header().string("Location", "/api/listings/" + id))
                 .andExpectAll(isListing(firstListing));
     }
 
@@ -69,7 +69,7 @@ class FixedListingControllerTest {
     void getsAllFixedListings() throws Exception {
         when(fixedListingService.getAll()).thenReturn(List.of(firstListing, secondListing));
 
-        mockMvc.perform(get("/listings"))
+        mockMvc.perform(get("/api/listings"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpectAll(isListingAt("$[0]", firstListing))
@@ -80,7 +80,7 @@ class FixedListingControllerTest {
     void getFixedListingById() throws Exception {
         when(fixedListingService.getById(id)).thenReturn(firstListing);
 
-        mockMvc.perform(get("/listings/" + id))
+        mockMvc.perform(get("/api/listings/" + id))
                 .andExpect(status().isOk())
                 .andExpectAll(isListing(firstListing));
     }
@@ -90,7 +90,7 @@ class FixedListingControllerTest {
         UUID unknownId = UUID.randomUUID();
         when(fixedListingService.getById(unknownId)).thenThrow(new ListingNotFoundException(unknownId));
 
-        mockMvc.perform(get("/listings/" + unknownId))
+        mockMvc.perform(get("/api/listings/" + unknownId))
                 .andExpect(status().isNotFound());
     }
 
@@ -107,7 +107,7 @@ class FixedListingControllerTest {
                .build();
        when(fixedListingService.update(firstListing.getId(),fixedListingRequest.title(), fixedListingRequest.description(), fixedListingRequest.price())).thenReturn(updatedListing);
 
-       mockMvc.perform(put("/listings/" + id).contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest))).andExpect(status().isOk())
+       mockMvc.perform(put("/api/listings/" + id).contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest))).andExpect(status().isOk())
                .andExpectAll(isListing(updatedListing));
 
     }
@@ -118,14 +118,14 @@ class FixedListingControllerTest {
         FixedListingRequest fixedListingRequest = new FixedListingRequest("bike", "nice bike", new BigDecimal("30.00"));
         when(fixedListingService.update(randomId,fixedListingRequest.title(), fixedListingRequest.description(), fixedListingRequest.price())).thenThrow(new ListingNotFoundException(randomId));
 
-       mockMvc.perform(put("/listings/" + randomId)
+       mockMvc.perform(put("/api/listings/" + randomId)
                 .contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest))).andExpect(status().isNotFound());
    }
 
     @Test
     void rejectBlankTitleListingTest() throws Exception {
         FixedListingRequest fixedListingRequest = new FixedListingRequest("", "nice bike", new BigDecimal("30.00"));
-        mockMvc.perform(post("/listings").contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest)))
+        mockMvc.perform(post("/api/listings").contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -133,14 +133,14 @@ class FixedListingControllerTest {
     @ValueSource(strings = {"12.555", "100000000.00"})
     void rejectPriceThatDoesNotFitTheDatabaseColumn(String price) throws Exception {
         FixedListingRequest fixedListingRequest = new FixedListingRequest("fiets", "nice bike", new BigDecimal(price));
-        mockMvc.perform(post("/listings").contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest)))
+        mockMvc.perform(post("/api/listings").contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest)))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
     void rejectBlankTitleOnUpdateTest() throws Exception {
         FixedListingRequest fixedListingRequest = new FixedListingRequest("", "nice bike", new BigDecimal("30.00"));
-        mockMvc.perform(put("/listings/" + id).contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest)))
+        mockMvc.perform(put("/api/listings/" + id).contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -149,13 +149,13 @@ class FixedListingControllerTest {
         String title = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliq";
         FixedListingRequest fixedListingRequest = new FixedListingRequest(title, "", new BigDecimal("-30.00"));
 
-        mockMvc.perform(post("/listings").contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest)))
+        mockMvc.perform(post("/api/listings").contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(fixedListingRequest)))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
     void deleteFixedListingByIdTest() throws Exception {
-        mockMvc.perform(delete("/listings/" + id)).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/listings/" + id)).andExpect(status().isNoContent());
 
         verify(fixedListingService).delete(id);
     }
@@ -165,7 +165,7 @@ class FixedListingControllerTest {
         final UUID randomId = UUID.randomUUID();
         doThrow(new ListingNotFoundException(randomId)).when(fixedListingService).delete(randomId);
 
-        mockMvc.perform(delete("/listings/" + randomId)).andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/listings/" + randomId)).andExpect(status().isNotFound());
     }
 
     private static ResultMatcher[] isListing(FixedListing expected) {

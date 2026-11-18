@@ -1,7 +1,7 @@
 $kind: http-request
-name: localhost:8080/listings
+name: localhost:8080/api/listings
 description: ""
-url: localhost:8080/listings
+url: localhost:8080/api/listings
 method: POST
 body:
   type: json

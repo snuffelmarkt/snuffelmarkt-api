@@ -49,11 +49,11 @@ Connection settings can be overridden with the `DB_URL`, `DB_USERNAME` and `DB_P
 
 | Method | Path | Description | Request body | Response |
 |---|---|---|---|---|
-| `POST` | `/listings` | Create a new fixed-price listing | `{ "title": string, "description": string, "price": number }` | `201 Created`, `Location` header, body: the created listing |
-| `GET` | `/listings` | List all fixed-price listings | – | `200 OK`, body: array of listings |
-| `GET` | `/listings/{id}` | Get one listing | – | `200 OK`, or `404 Not Found` (ProblemDetail) |
-| `PUT` | `/listings/{id}` | Update a listing | same as `POST` | `200 OK`, body: the updated listing, or `400` / `404` |
-| `DELETE` | `/listings/{id}` | Delete a listing | – | `204 No Content`, or `404 Not Found` |
+| `POST` | `/api/listings` | Create a new fixed-price listing | `{ "title": string, "description": string, "price": number }` | `201 Created`, `Location` header, body: the created listing |
+| `GET` | `/api/listings` | List all fixed-price listings | – | `200 OK`, body: array of listings |
+| `GET` | `/api/listings/{id}` | Get one listing | – | `200 OK`, or `404 Not Found` (ProblemDetail) |
+| `PUT` | `/api/listings/{id}` | Update a listing | same as `POST` | `200 OK`, body: the updated listing, or `400` / `404` |
+| `DELETE` | `/api/listings/{id}` | Delete a listing | – | `204 No Content`, or `404 Not Found` |
 
 Validation: `title` max 100 characters, `description` max 1000, `price` must be positive. Invalid requests return `400 Bad Request`.
 

@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/listings")
+@RequestMapping("/api/listings")
 public class FixedListingController {
 
     private final FixedListingService fixedListingService;
@@ -44,7 +44,7 @@ public class FixedListingController {
                 request.title(), request.description(), request.price());
 
         FixedListingResponse response = toResponse(listing);
-        return ResponseEntity.created(URI.create("/listings/" + listing.getId())).body(response);
+        return ResponseEntity.created(URI.create("/api/listings/" + listing.getId())).body(response);
     }
 
     @GetMapping("/{id}")
