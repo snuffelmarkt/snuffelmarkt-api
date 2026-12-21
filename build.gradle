@@ -61,7 +61,8 @@ tasks.named('jacocoTestReport'){
 
 sonar {
     properties {
-        property "sonar.projectKey", "snuffelmarkt"
+        property "sonar.projectKey", "snuffelmarkt_snuffelmarkt-api"
+        property "sonar.organization", "snuffelmarkt"
         property "sonar.projectName", "snuffelmarkt"
         property "sonar.qualitygate.wait", true
     }
